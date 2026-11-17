@@ -53,7 +53,7 @@ export function sortPlaylists(
   const compare = COMPARATORS[sort.key];
   const sign = sort.direction === 'asc' ? 1 : -1;
   // Remisy zawsze po id rosnąco, niezależnie od kierunku
-  return [...playlists].sort(
+  return playlists.toSorted(
     (a, b) => sign * compare(a, b) || a.id.localeCompare(b.id),
   );
 }

@@ -161,21 +161,16 @@ async function request(
   }
 
   // Bez limitu czasu zawieszone połączenie trzymałoby wskaźnik ładowania bez końca
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
-
   let response: Response;
   try {
     response = await fetch(url.toString(), {
       method,
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
-      signal: controller.signal,
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
   } catch {
     throw new ApiError('network', 'Network request failed');
-  } finally {
-    clearTimeout(timer);
   }
 
   if (!response.ok) {

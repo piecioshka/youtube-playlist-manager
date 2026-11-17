@@ -68,10 +68,10 @@ export function sortVideos(
 ): PlaylistVideo[] {
   const sign = sort.direction === 'asc' ? 1 : -1;
   if (sort.key === 'position') {
-    return [...videos].sort((a, b) => sign * (a.position - b.position));
+    return videos.toSorted((a, b) => sign * (a.position - b.position));
   }
   const valueOf = VALUES[sort.key];
-  return [...videos].sort((a, b) => {
+  return videos.toSorted((a, b) => {
     const left = valueOf(a);
     const right = valueOf(b);
     // Filmy bez wartości zawsze na końcu, niezależnie od kierunku

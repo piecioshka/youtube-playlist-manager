@@ -810,14 +810,17 @@ describe('API errors', () => {
   });
 
   it('gives up on a request that never answers', async () => {
-    vi.useFakeTimers();
+    const controller = new AbortController();
+    const timeout = vi
+      .spyOn(AbortSignal, 'timeout')
+      .mockReturnValue(controller.signal);
     try {
-      // Jak prawdziwy fetch: wisi, dopóki sygnał go nie przerwie
+      // Like the real fetch: hangs until the signal interrupts it
       fetchMock.mockImplementationOnce(
         (_url, init) =>
           new Promise((_resolve, reject) => {
             init?.signal?.addEventListener('abort', () =>
-              reject(new DOMException('Aborted', 'AbortError')),
+              reject(new DOMException('Timed out', 'TimeoutError')),
             );
           }),
       );
@@ -825,21 +828,11 @@ describe('API errors', () => {
         kind: 'network',
         status: null,
       });
-      await vi.advanceTimersByTimeAsync(30_000);
+      controller.abort();
       await pending;
+      expect(timeout).toHaveBeenCalledWith(30_000);
     } finally {
-      vi.useRealTimers();
-    }
-  });
-
-  it('stops the timeout clock once the response arrives', async () => {
-    vi.useFakeTimers();
-    try {
-      fetchMock.mockResolvedValueOnce(jsonResponse({ items: [] }));
-      await listMyPlaylists('t');
-      expect(vi.getTimerCount()).toBe(0);
-    } finally {
-      vi.useRealTimers();
+      timeout.mockRestore();
     }
   });
 });
